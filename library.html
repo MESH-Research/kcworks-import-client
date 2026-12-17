@@ -258,6 +258,8 @@ returns an exit code (<code class="docutils literal notranslate"><span class="pr
     <span class="n">id_scheme</span><span class="o">=</span><span class="s2">"import-recid"</span><span class="p">,</span>
     <span class="n">alternate_id_scheme</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
     <span class="n">no_updates</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">publish</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">review_required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
     <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>  <span class="c1"># optional callable("start"|"done")</span>
 <span class="p">)</span>
 
@@ -322,6 +324,8 @@ response</p></li>
     <span class="n">notify_owners</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
     <span class="n">id_scheme</span><span class="o">=</span><span class="s2">"import-recid"</span><span class="p">,</span>
     <span class="n">no_updates</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">publish</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">review_required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="k">assert</span> <span class="n">multi</span><span class="o">.</span><span class="n">ok</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">multi</span><span class="o">.</span><span class="n">communities</span><span class="p">,</span> <span class="n">multi</span><span class="o">.</span><span class="n">imports</span><span class="p">,</span> <span class="n">multi</span><span class="o">.</span><span class="n">skipped</span><span class="p">)</span>

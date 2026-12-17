@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-17)
+
+- Add `publish` (default true) and `review_required` (default false) to the both
+  CLIs (`--no-publish`, `--review-required`), and optional per-entry manifest
+  keys.
+
 ## 0.2.0
 
 - Add new flags --no-updates, --all-or-none, and --suppress-reports which are

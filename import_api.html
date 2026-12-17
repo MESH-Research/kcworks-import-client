@@ -295,7 +295,7 @@ uploads, and response formatting automatically. See
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">collection</span></code></p></td>
 <td><p>yes</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
-<td><p>The ID (either the url slug or the UUID) of the collection to which the work should be published. The work will be submitted to the collection immediately after import. If the collection requires review, and the <code class="docutils literal notranslate"><span class="pre">review_required</span></code> parameter is set to “true”, the work will be placed in the collection’s review queue. Otherwise, if the uploader has sufficient permissions for the collection, the review process will be bypassed.</p></td>
+<td><p>The ID (either the url slug or the UUID) of the collection to which the work should be submitted. With <code class="docutils literal notranslate"><span class="pre">publish</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code> (default), the work is submitted to the collection after import. <code class="docutils literal notranslate"><span class="pre">review_required</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code> leaves that submission unaccepted. <code class="docutils literal notranslate"><span class="pre">review_required</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code> (default) accepts only when the uploader has <code class="docutils literal notranslate"><span class="pre">include_directly</span></code> for the collection. <code class="docutils literal notranslate"><span class="pre">publish</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code> leaves an unpublished draft with no community connection.</p></td>
 </tr>
 </tbody>
 </table>
@@ -327,34 +327,39 @@ uploads, and response formatting automatically. See
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">review_required</span></code></p></td>
 <td><p>no</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text/plain</span></code></p></td>
-<td><p>A string representation of a boolean (either “true” or “false”) indicating whether the work should be reviewed before publication. This setting is only relevant if the work is intended for publication in a collection that requires review. It will override the collection’s usual review policy, since the work is being uploaded by a collection administrator. (Default: “true”)</p></td>
+<td><p>A string representation of a boolean. <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code> submits the work to the collection and leaves the review unaccepted. <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code> (default) accepts the submission only if the uploader has RDM <code class="docutils literal notranslate"><span class="pre">include_directly</span></code> for the collection (open policy: curators; members policy: members; closed policy: nobody except system). Ignored when <code class="docutils literal notranslate"><span class="pre">publish</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">strict_validation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">publish</span></code></p></td>
+<td><p>no</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">text/plain</span></code></p></td>
+<td><p>A string representation of a boolean. <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code> (default) submits the work to the collection; acceptance is controlled by <code class="docutils literal notranslate"><span class="pre">review_required</span></code>. <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code> leaves an unpublished draft with no community connection.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">strict_validation</span></code></p></td>
 <td><p>no</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text/plain</span></code></p></td>
 <td><p>A string representation of a boolean (either “true” or “false”) indicating whether the import request should be rejected if any validation errors are encountered. If this value is “false”, the imported work will be created in KCWorks even if some of the provided metadata does not conform to the KCWorks metadata schema, provided these are not required fields. If this value is “true”, the import request will be rejected if any validation errors are encountered. (Default: “true”)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">all_or_none</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">all_or_none</span></code></p></td>
 <td><p>no</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text/plain</span></code></p></td>
 <td><p>A string representation of a boolean (either “true” or “false”) indicating whether the entire import request should be rejected if any of the works fail to be created (whether for validation errors, upload errors, or other reasons). If this value is “false”, the import request will be accepted even if some of the works cannot be created. The response in this case will include a list of works that were successfully created and a list of errors for the works that failed to be created. (Default: “true”)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">notify_record_owners</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">notify_record_owners</span></code></p></td>
 <td><p>no</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text/plain</span></code></p></td>
 <td><p>A string representation of a boolean (either “true” or “false”) indicating whether the owners of the work should be notified by email of the work’s creation. (Default: <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code>)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">id_scheme</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">id_scheme</span></code></p></td>
 <td><p>no</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text/plain</span></code></p></td>
-<td><p>Identifier scheme used to match existing works for idempotent re-import (looked up in each work’s <code class="docutils literal notranslate"><span class="pre">metadata.identifiers</span></code>). Default: <code class="docutils literal notranslate"><span class="pre">import-recid</span></code>. The scheme must already be defined in KCWorks (<code class="docutils literal notranslate"><span class="pre">RDM_RECORDS_IDENTIFIERS_SCHEMES</span></code>), or arranged with the KCWorks team for addition before import. Built-in import-oriented schemes include <code class="docutils literal notranslate"><span class="pre">import-recid</span></code> and <code class="docutils literal notranslate"><span class="pre">neh-recid</span></code>.</p></td>
+<td><p>Identifier scheme used to match existing works for idempotent re-import (looked up in each work’s <code class="docutils literal notranslate"><span class="pre">metadata.identifiers</span></code>). Default: <code class="docutils literal notranslate"><span class="pre">import-recid</span></code>. The scheme must already be defined in KCWorks (<code class="docutils literal notranslate"><span class="pre">RDM_RECORDS_IDENTIFIERS_SCHEMES</span></code>), or arranged with the KCWorks team for addition before import. Built-in import-oriented schemes include <code class="docutils literal notranslate"><span class="pre">import-recid</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alternate_id_scheme</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alternate_id_scheme</span></code></p></td>
 <td><p>no</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text/plain</span></code></p></td>
 <td><p>Optional secondary identifier scheme checked after <code class="docutils literal notranslate"><span class="pre">id_scheme</span></code> when looking up existing works. Same constraint as <code class="docutils literal notranslate"><span class="pre">id_scheme</span></code>. (Default: empty / unused)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no_updates</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no_updates</span></code></p></td>
 <td><p>no</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text/plain</span></code></p></td>
 <td><p>When <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code>, refuse to change an existing matched work if its <strong>metadata</strong> differs from the import payload (soft skip; file handling is not reached in that case). When <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code> (default), differing metadata is applied to the existing draft/record, and files are reconciled as described below under <a class="reference internal" href="#import-existing-record-files"><span class="std std-ref">Files when re-importing an existing work (no_updates is &quot;false&quot;)</span></a>. Matching uses DOI / <code class="docutils literal notranslate"><span class="pre">id_scheme</span></code> so identical re-imports do not create duplicates.</p></td>
@@ -465,7 +470,7 @@ uploads, and response formatting automatically. See
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>To use a different scheme for deduplication, set the request form field <code class="docutils literal notranslate"><span class="pre">id_scheme</span></code> (and optionally <code class="docutils literal notranslate"><span class="pre">alternate_id_scheme</span></code>) to that scheme name, and use the same scheme in each work’s <code class="docutils literal notranslate"><span class="pre">metadata.identifiers</span></code>. The scheme must already be defined in KCWorks (<code class="docutils literal notranslate"><span class="pre">RDM_RECORDS_IDENTIFIERS_SCHEMES</span></code>), or arranged with the KCWorks team for addition before import. Built-in import-oriented schemes include <code class="docutils literal notranslate"><span class="pre">import-recid</span></code> and <code class="docutils literal notranslate"><span class="pre">neh-recid</span></code>. DOI values in <code class="docutils literal notranslate"><span class="pre">pids.doi</span></code> are also used for matching when present.</p>
+<p>To use a different scheme for deduplication, set the request form field <code class="docutils literal notranslate"><span class="pre">id_scheme</span></code> (and optionally <code class="docutils literal notranslate"><span class="pre">alternate_id_scheme</span></code>) to that scheme name, and use the same scheme in each work’s <code class="docutils literal notranslate"><span class="pre">metadata.identifiers</span></code>. The scheme must already be defined in KCWorks (<code class="docutils literal notranslate"><span class="pre">RDM_RECORDS_IDENTIFIERS_SCHEMES</span></code>), or arranged with the KCWorks team for addition before import. Built-in import-oriented schemes include <code class="docutils literal notranslate"><span class="pre">import-recid</span></code>. DOI values in <code class="docutils literal notranslate"><span class="pre">pids.doi</span></code> are also used for matching when present.</p>
 </section>
 <section id="import-existing-record-files">
 <span id="files-when-re-importing-an-existing-work-no-updates-is-false"></span><h3>Files when re-importing an existing work (<code class="docutils literal notranslate"><span class="pre">no_updates</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code>)<a class="headerlink" href="#import-existing-record-files" title="Link to this heading">¶</a></h3>

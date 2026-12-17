@@ -261,7 +261,7 @@
 <span class="w">    </span><span class="nt">files</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./history/a.pdf</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./history/b.pdf</span>
-<span class="w">    </span><span class="nt">id_scheme</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">neh-recid</span>
+<span class="w">    </span><span class="nt">id_scheme</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">import-recid</span>
 <span class="w">    </span><span class="nt">notify_record_owners</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </pre></div>
 </div>
@@ -281,7 +281,7 @@
 <span class="w">      </span><span class="nt">"parent_slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my-university"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./history/metadata.json"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"files"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"./history/a.pdf"</span><span class="p">,</span><span class="w"> </span><span class="s2">"./history/b.pdf"</span><span class="p">],</span>
-<span class="w">      </span><span class="nt">"id_scheme"</span><span class="p">:</span><span class="w"> </span><span class="s2">"neh-recid"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"id_scheme"</span><span class="p">:</span><span class="w"> </span><span class="s2">"import-recid"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"notify_record_owners"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
@@ -295,6 +295,8 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">id_scheme</span></code> / <code class="docutils literal notranslate"><span class="pre">alternate_id_scheme</span></code> — override the CLI defaults for that collection. Schemes must already be defined in KCWorks (<code class="docutils literal notranslate"><span class="pre">RDM_RECORDS_IDENTIFIERS_SCHEMES</span></code>), or arranged with the KCWorks team for addition before import.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">notify_record_owners</span></code> — <code class="docutils literal notranslate"><span class="pre">true</span></code>/<code class="docutils literal notranslate"><span class="pre">false</span></code> for that collection; overrides <code class="docutils literal notranslate"><span class="pre">--notify-record-owners</span></code> for the entry.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">no_updates</span></code> — <code class="docutils literal notranslate"><span class="pre">true</span></code>/<code class="docutils literal notranslate"><span class="pre">false</span></code> for that collection; overrides <code class="docutils literal notranslate"><span class="pre">--no-updates</span></code> for the entry. Default is to allow metadata updates on existing matches (with file reconciliation as in <a class="reference internal" href="import_api.html#import-existing-record-files"><span class="std std-ref">Files when re-importing an existing work (no_updates is &quot;false&quot;)</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">publish</span></code> — <code class="docutils literal notranslate"><span class="pre">true</span></code>/<code class="docutils literal notranslate"><span class="pre">false</span></code> for that collection; overrides <code class="docutils literal notranslate"><span class="pre">--no-publish</span></code> for the entry. Default is to submit each draft to the collection. <code class="docutils literal notranslate"><span class="pre">false</span></code> leaves unpublished drafts with no community connection.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">review_required</span></code> — <code class="docutils literal notranslate"><span class="pre">true</span></code>/<code class="docutils literal notranslate"><span class="pre">false</span></code> for that collection; overrides <code class="docutils literal notranslate"><span class="pre">--review-required</span></code> for the entry. Default is to accept only when the uploader has RDM <code class="docutils literal notranslate"><span class="pre">include_directly</span></code>. Ignored when <code class="docutils literal notranslate"><span class="pre">publish</span></code> is <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
 </ul>
 </section>
 <section id="parent-child-links">
@@ -342,6 +344,12 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--no-updates</span></code></p></td>
 <td><p>Default block on metadata updates for existing matches; overridable per entry. Default: allow updates (see <a class="reference internal" href="import_api.html#import-existing-record-files"><span class="std std-ref">Files when re-importing an existing work (no_updates is &quot;false&quot;)</span></a> for files).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--no-publish</span></code></p></td>
+<td><p>Default draft-only import; overridable per entry with <code class="docutils literal notranslate"><span class="pre">publish</span></code>. Default: submit each draft to the collection.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--review-required</span></code></p></td>
+<td><p>Default leave community review unaccepted; overridable per entry. Default: accept only if the uploader has <code class="docutils literal notranslate"><span class="pre">include_directly</span></code>. Ignored when publish is false.</p></td>
 </tr>
 </tbody>
 </table>

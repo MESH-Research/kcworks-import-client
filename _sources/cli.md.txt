@@ -51,6 +51,8 @@ The script accepts the following command-line arguments:
 | `--id-scheme SCHEME`      | Identifier scheme for import deduplication (default: `import-recid`). Must be defined in KCWorks or pre-arranged for addition.                                                                                                                     |
 | `--alternate-id-scheme`   | Optional secondary identifier scheme for deduplication. Same constraint as `--id-scheme`.                                                                                                                                                          |
 | `--no-updates`            | Refuse to change an existing matched record when **metadata** differs (skips file reconciliation in that case). Default: allow metadata updates; files then follow the key/size rules under {ref}`import-existing-record-files`. |
+| `--no-publish`            | Leave imported records as unpublished drafts with no community connection (`publish` `"false"`). Default: submit each draft to the collection. |
+| `--review-required`       | Submit each work to the collection and leave the review unaccepted. Default: accept only if the uploader has RDM `include_directly`. Ignored with `--no-publish`. |
 
 ## Environment Variables
 All command-line arguments can also be provided via environment variables:

@@ -316,6 +316,12 @@ uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </s
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--no-updates</span></code></p></td>
 <td><p>Refuse to change an existing matched record when <strong>metadata</strong> differs (skips file reconciliation in that case). Default: allow metadata updates; files then follow the key/size rules under <a class="reference internal" href="import_api.html#import-existing-record-files"><span class="std std-ref">Files when re-importing an existing work (no_updates is &quot;false&quot;)</span></a>.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--no-publish</span></code></p></td>
+<td><p>Leave imported records as unpublished drafts with no community connection (<code class="docutils literal notranslate"><span class="pre">publish</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code>). Default: submit each draft to the collection.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--review-required</span></code></p></td>
+<td><p>Submit each work to the collection and leave the review unaccepted. Default: accept only if the uploader has RDM <code class="docutils literal notranslate"><span class="pre">include_directly</span></code>. Ignored with <code class="docutils literal notranslate"><span class="pre">--no-publish</span></code>.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
