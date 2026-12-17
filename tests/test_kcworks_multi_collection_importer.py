@@ -139,6 +139,8 @@ def test_script_help():
     assert "--manifest" in result.stdout
     assert "--assign-parents" in result.stdout
     assert "--testing" in result.stdout
+    assert "--no-publish" in result.stdout
+    assert "--review-required" in result.stdout
 
 
 def test_script_rejects_missing_manifest(tmp_path):
@@ -404,7 +406,7 @@ def test_entry_notify_and_id_scheme_overrides():
         "slug": "c",
         "name": "C",
         "notify_record_owners": True,
-        "id_scheme": "neh-recid",
+        "id_scheme": "custom-id",
         "alternate_id_scheme": "import-recid",
     }
     assert module._entry_notify_owners(entry, default=False) is True
@@ -412,7 +414,7 @@ def test_entry_notify_and_id_scheme_overrides():
     assert module._entry_notify_owners(
         {"notify_record_owners": "false"}, default=True
     ) is False
-    assert module._entry_id_scheme(entry, default="import-recid") == "neh-recid"
+    assert module._entry_id_scheme(entry, default="import-recid") == "custom-id"
     assert module._entry_id_scheme({}, default="import-recid") == "import-recid"
     assert (
         module._entry_alternate_id_scheme(entry, default="") == "import-recid"
@@ -428,3 +430,10 @@ def test_entry_notify_and_id_scheme_overrides():
     assert module._entry_no_updates({"no_updates": True}, default=False) is True
     assert module._entry_no_updates({}, default=False) is False
     assert module._entry_no_updates({"no_updates": "false"}, default=True) is False
+    assert module._entry_publish({}, default=True) is True
+    assert module._entry_publish({"publish": False}, default=True) is False
+    assert module._entry_review_required({}, default=False) is False
+    assert (
+        module._entry_review_required({"review_required": "true"}, default=False)
+        is True
+    )

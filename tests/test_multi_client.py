@@ -58,14 +58,14 @@ def test_load_manifest_yaml(tmp_path):
     path.write_text(
         yaml.dump({
             "collections": [
-                {"slug": "hist", "name": "History", "id_scheme": "neh-recid"},
+                {"slug": "hist", "name": "History", "id_scheme": "custom-id"},
             ]
         }),
         encoding="utf-8",
     )
     entries = load_manifest(path)
     assert entries[0]["slug"] == "hist"
-    assert entries[0]["id_scheme"] == "neh-recid"
+    assert entries[0]["id_scheme"] == "custom-id"
 
 
 def test_load_manifest_extensionless_yaml(tmp_path):
@@ -336,7 +336,7 @@ def test_entry_override_helpers():
     """Per-entry override helpers respect defaults and overrides."""
     entry = {
         "notify_record_owners": "true",
-        "id_scheme": "neh-recid",
+        "id_scheme": "custom-id",
         "alternate_id_scheme": "import-recid",
         "no_updates": False,
     }
@@ -344,7 +344,7 @@ def test_entry_override_helpers():
     assert MultiCollectionImporter.entry_id_scheme({}, "import-recid") == (
         "import-recid"
     )
-    assert MultiCollectionImporter.entry_id_scheme(entry, "x") == "neh-recid"
+    assert MultiCollectionImporter.entry_id_scheme(entry, "x") == "custom-id"
     assert (
         MultiCollectionImporter.entry_alternate_id_scheme(entry, "")
         == "import-recid"
@@ -353,6 +353,20 @@ def test_entry_override_helpers():
     assert MultiCollectionImporter.entry_all_or_none({}, False) is False
     assert MultiCollectionImporter.entry_all_or_none({"all_or_none": True}, False) is (
         True
+    )
+    assert MultiCollectionImporter.entry_publish({}, True) is True
+    assert MultiCollectionImporter.entry_publish({"publish": False}, True) is False
+    assert MultiCollectionImporter.entry_publish({"publish": "false"}, True) is False
+    assert MultiCollectionImporter.entry_review_required({}, False) is False
+    assert (
+        MultiCollectionImporter.entry_review_required({"review_required": True}, False)
+        is True
+    )
+    assert (
+        MultiCollectionImporter.entry_review_required(
+            {"review_required": "true"}, False
+        )
+        is True
     )
     assert MultiCollectionImporter.entry_suppress_reports({}, True) is True
     assert MultiCollectionImporter.entry_suppress_reports(
@@ -380,6 +394,8 @@ def test_multi_importer_forwards_all_or_none_and_suppresses_reports(
                     "files": pdf_name,
                     "output": "should-not-write.json",
                     "all_or_none": True,
+                    "publish": False,
+                    "review_required": True,
                 }
             ]
         }),
@@ -390,6 +406,8 @@ def test_multi_importer_forwards_all_or_none_and_suppresses_reports(
         manifest,
         all_or_none=False,  # entry override should win
         suppress_reports=True,
+        publish=True,  # entry override should win
+        review_required=False,  # entry override should win
     )
 
     assert result.ok
@@ -397,3 +415,5 @@ def test_multi_importer_forwards_all_or_none_and_suppresses_reports(
     body = apis["state"]["imports"][0]["body"]
     assert b'name="all_or_none"' in body
     assert b"true" in body
+    assert b'name="publish"' in body
+    assert b'name="review_required"' in body

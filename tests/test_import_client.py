@@ -105,6 +105,8 @@ def test_import_client_passes_all_flags(sample_files_dir, monkeypatch, requests_
         alternate_id_scheme="doi",
         no_updates=True,
         all_or_none=True,
+        publish=False,
+        review_required=True,
     )
 
     assert result.ok
@@ -123,6 +125,8 @@ def test_import_client_passes_all_flags(sample_files_dir, monkeypatch, requests_
     assert b"true" in request_body
     assert b'name="all_or_none"' in request_body
     assert b"true" in request_body
+    assert b'name="publish"' in request_body
+    assert b'name="review_required"' in request_body
 
 
 def test_import_works_or_raise_on_403(sample_files_dir, monkeypatch, requests_mock):
@@ -193,3 +197,7 @@ def test_import_client_path_metadata_file(
     monkeypatch.setenv("KCWORKS_IMPORT_API_URL", "http://kcworks.test/api/import")
     result = ImportClient("k").import_works("c", metadata=meta, files=[sample_file])
     assert result.ok
+    raw = requests_mock.last_request.body
+    request_body = raw if isinstance(raw, bytes) else raw.encode("utf-8")
+    assert b'name="publish"' in request_body
+    assert b'name="review_required"' in request_body

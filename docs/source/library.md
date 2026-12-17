@@ -18,6 +18,8 @@ result = client.import_works(
     id_scheme="import-recid",
     alternate_id_scheme="",
     no_updates=False,
+    publish=True,
+    review_required=False,
     progress=None,  # optional callable("start"|"done")
 )
 
@@ -62,6 +64,8 @@ multi = importer.run_manifest(
     notify_owners=False,
     id_scheme="import-recid",
     no_updates=False,
+    publish=True,
+    review_required=False,
 )
 assert multi.ok
 print(multi.communities, multi.imports, multi.skipped)

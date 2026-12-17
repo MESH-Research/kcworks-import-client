@@ -24,7 +24,7 @@ collections:
     files:
       - ./history/a.pdf
       - ./history/b.pdf
-    id_scheme: neh-recid
+    id_scheme: import-recid
     notify_record_owners: true
 ```
 
@@ -46,7 +46,7 @@ Equivalent JSON:
       "parent_slug": "my-university",
       "metadata": "./history/metadata.json",
       "files": ["./history/a.pdf", "./history/b.pdf"],
-      "id_scheme": "neh-recid",
+      "id_scheme": "import-recid",
       "notify_record_owners": true
     }
   ]
@@ -62,6 +62,8 @@ Optional per-entry fields:
 - `id_scheme` / `alternate_id_scheme` — override the CLI defaults for that collection. Schemes must already be defined in KCWorks (`RDM_RECORDS_IDENTIFIERS_SCHEMES`), or arranged with the KCWorks team for addition before import.
 - `notify_record_owners` — `true`/`false` for that collection; overrides `--notify-record-owners` for the entry.
 - `no_updates` — `true`/`false` for that collection; overrides `--no-updates` for the entry. Default is to allow metadata updates on existing matches (with file reconciliation as in {ref}`import-existing-record-files`).
+- `publish` — `true`/`false` for that collection; overrides `--no-publish` for the entry. Default is to submit each draft to the collection. `false` leaves unpublished drafts with no community connection.
+- `review_required` — `true`/`false` for that collection; overrides `--review-required` for the entry. Default is to accept only when the uploader has RDM `include_directly`. Ignored when `publish` is `false`.
 
 ## Parent / child links
 With `--assign-parents`, entries that list `parent_slug` are linked under that parent. The script:
@@ -83,6 +85,8 @@ See [Collection hierarchy and subcollection requests](https://mesh-research.gith
 | `--id-scheme SCHEME`     | Default import dedupe scheme (default: `import-recid`); overridable per entry.                                           |
 | `--alternate-id-scheme`  | Default secondary dedupe scheme; overridable per entry.                                                                  |
 | `--no-updates`           | Default block on metadata updates for existing matches; overridable per entry. Default: allow updates (see {ref}`import-existing-record-files` for files). |
+| `--no-publish`           | Default draft-only import; overridable per entry with `publish`. Default: submit each draft to the collection. |
+| `--review-required`      | Default leave community review unaccepted; overridable per entry. Default: accept only if the uploader has `include_directly`. Ignored when publish is false. |
 
 ## Usage Example
 ```bash

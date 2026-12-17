@@ -166,6 +166,17 @@ def load_manifest(manifest_path: str | Path) -> list[dict[str, Any]]:
                 f"Manifest entry {i} ({slug!r}): "
                 "'no_updates' must be a boolean or string."
             )
+        if "publish" in entry and not isinstance(entry["publish"], (bool, str)):
+            raise ManifestError(
+                f"Manifest entry {i} ({slug!r}): 'publish' must be a boolean or string."
+            )
+        if "review_required" in entry and not isinstance(
+            entry["review_required"], (bool, str)
+        ):
+            raise ManifestError(
+                f"Manifest entry {i} ({slug!r}): "
+                "'review_required' must be a boolean or string."
+            )
         validated.append(entry)
 
     return validated
@@ -611,6 +622,36 @@ class MultiCollectionImporter:
         return coerce_bool(entry["all_or_none"], default=default)
 
     @staticmethod
+    def entry_publish(entry: dict[str, Any], default: bool) -> bool:
+        """Resolve publish: per-entry override, else run-wide default.
+
+        Args:
+            entry: Manifest collection entry.
+            default: Run-wide default when the entry omits the key.
+
+        Returns:
+            Whether imported records should be submitted to the collection.
+        """
+        if "publish" not in entry:
+            return default
+        return coerce_bool(entry["publish"], default=default)
+
+    @staticmethod
+    def entry_review_required(entry: dict[str, Any], default: bool) -> bool:
+        """Resolve review_required: per-entry override, else run-wide default.
+
+        Args:
+            entry: Manifest collection entry.
+            default: Run-wide default when the entry omits the key.
+
+        Returns:
+            Whether community review should be left unaccepted.
+        """
+        if "review_required" not in entry:
+            return default
+        return coerce_bool(entry["review_required"], default=default)
+
+    @staticmethod
     def entry_suppress_reports(entry: dict[str, Any], default: bool) -> bool:
         """Resolve suppress_reports: per-entry override, else run-wide default.
 
@@ -638,6 +679,8 @@ class MultiCollectionImporter:
         no_updates: bool = False,
         all_or_none: bool = False,
         suppress_reports: bool = False,
+        publish: bool = True,
+        review_required: bool = False,
         progress: ProgressCallback | None = None,
         output_path: str | None = None,
     ) -> ImportResult:
@@ -654,6 +697,8 @@ class MultiCollectionImporter:
             all_or_none: Forwarded to the import client (API form field).
             suppress_reports: When True, do not write ``output_path`` even if
                 set. Local only; not sent to the API.
+            publish: Forwarded to the import client (API form field).
+            review_required: Forwarded to the import client (API form field).
             progress: Optional progress callback.
             output_path: Optional path to write the response JSON/text.
 
@@ -670,6 +715,8 @@ class MultiCollectionImporter:
             alternate_id_scheme=alternate_id_scheme,
             no_updates=no_updates,
             all_or_none=all_or_none,
+            publish=publish,
+            review_required=review_required,
             progress=progress,
         )
         if output_path and not suppress_reports:
@@ -691,6 +738,8 @@ class MultiCollectionImporter:
         no_updates: bool = False,
         all_or_none: bool = False,
         suppress_reports: bool = False,
+        publish: bool = True,
+        review_required: bool = False,
         progress: ProgressCallback | None = None,
     ) -> MultiCollectionImportResult:
         """Run the multi-collection import from a manifest.
@@ -707,6 +756,9 @@ class MultiCollectionImporter:
             all_or_none: Default all-or-none flag (API); overridable per entry.
             suppress_reports: Default suppress local report writes; overridable
                 per entry. When True, entry ``output`` paths are ignored.
+            publish: Default publish flag (API); overridable per entry.
+            review_required: Default review-required flag (API); overridable
+                per entry. Ignored for a batch whose `publish` is False.
             progress: Optional progress callback for each import POST.
 
         Returns:
@@ -734,6 +786,8 @@ class MultiCollectionImporter:
             self.log(f"Alternate id scheme (default): {alternate_id_scheme}")
         self.log(f"No-updates (default): {'yes' if no_updates else 'no'}")
         self.log(f"All-or-none (default): {'yes' if all_or_none else 'no'}")
+        self.log(f"Publish to collection (default): {'yes' if publish else 'no'}")
+        self.log(f"Review required (default): {'yes' if review_required else 'no'}")
         self.log(
             f"Suppress local reports (default): {'yes' if suppress_reports else 'no'}"
         )
@@ -824,6 +878,8 @@ class MultiCollectionImporter:
                 no_updates=self.entry_no_updates(entry, no_updates),
                 all_or_none=self.entry_all_or_none(entry, all_or_none),
                 suppress_reports=entry_suppress,
+                publish=self.entry_publish(entry, publish),
+                review_required=self.entry_review_required(entry, review_required),
                 progress=progress,
                 output_path=output_path,
             )

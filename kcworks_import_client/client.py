@@ -203,6 +203,8 @@ class ImportClient:
         alternate_id_scheme: str = "",
         no_updates: bool = False,
         all_or_none: bool = False,
+        publish: bool = True,
+        review_required: bool = False,
         progress: ProgressCallback | None = None,
     ) -> ImportResult:
         """Import works into a collection.
@@ -221,6 +223,13 @@ class ImportClient:
             all_or_none: If True, stop the whole update job and roll back any
                 created records if one of the record imports fails. Defaults
                 to False.
+            publish: If True (default), submit each draft to the collection.
+                Acceptance is controlled by `review_required`. If False, leave
+                records as unpublished drafts with no community connection.
+            review_required: If True, submit community review and leave the
+                review unaccepted. If False (default), accept only when the
+                uploader has RDM `include_directly` for the collection.
+                Ignored when `publish` is False.
             progress: Optional callback invoked with status strings (e.g.
                 ``"start"``, ``"done"``). The CLI uses this for a spinner.
 
@@ -256,6 +265,8 @@ class ImportClient:
                 "id_scheme": id_scheme or "import-recid",
                 "no_updates": str(no_updates).lower(),
                 "all_or_none": str(all_or_none).lower(),
+                "publish": str(publish).lower(),
+                "review_required": str(review_required).lower(),
             }
             if alternate_id_scheme:
                 form_data["alternate_id_scheme"] = alternate_id_scheme

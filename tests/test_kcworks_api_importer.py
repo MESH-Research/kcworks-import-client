@@ -114,6 +114,8 @@ def test_script_help():
     assert "--files" in result.stdout
     assert "--output" in result.stdout
     assert "--testing" in result.stdout
+    assert "--no-publish" in result.stdout
+    assert "--review-required" in result.stdout
 
 
 def test_script_rejects_nonexistent_metadata_path(sample_files_dir):
@@ -753,11 +755,13 @@ def test_import_works_sends_id_scheme_and_notify_form_fields(
         metadata_path=metadata_json_file,
         files_paths=[str(sample_file)],
         notify_owners=True,
-        id_scheme="neh-recid",
+        id_scheme="custom-id",
         alternate_id_scheme="import-recid",
         no_updates=True,
         all_or_none=True,
         suppress_reports=True,
+        publish=False,
+        review_required=True,
     )
     assert code == 0
     body = requests_mock.last_request.body
@@ -765,11 +769,13 @@ def test_import_works_sends_id_scheme_and_notify_form_fields(
         body = body.encode("utf-8")
     assert b'name="notify_record_owners"' in body
     assert b'name="id_scheme"' in body
-    assert b"neh-recid" in body
+    assert b"custom-id" in body
     assert b'name="alternate_id_scheme"' in body
     assert b"import-recid" in body
     assert b'name="no_updates"' in body
     assert b'name="all_or_none"' in body
+    assert b'name="publish"' in body
+    assert b'name="review_required"' in body
 
     code_default = module.import_works(
         api_key="k",
@@ -784,4 +790,6 @@ def test_import_works_sends_id_scheme_and_notify_form_fields(
         body_default = body_default.encode("utf-8")
     assert b'name="no_updates"' in body_default
     assert b"false" in body_default
+    assert b'name="publish"' in body_default
+    assert b'name="review_required"' in body_default
 

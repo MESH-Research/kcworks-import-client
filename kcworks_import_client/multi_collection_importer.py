@@ -121,6 +121,14 @@ def _entry_all_or_none(entry: dict[str, Any], default: bool) -> bool:
     return MultiCollectionImporter.entry_all_or_none(entry, default)
 
 
+def _entry_publish(entry: dict[str, Any], default: bool) -> bool:
+    return MultiCollectionImporter.entry_publish(entry, default)
+
+
+def _entry_review_required(entry: dict[str, Any], default: bool) -> bool:
+    return MultiCollectionImporter.entry_review_required(entry, default)
+
+
 def _entry_suppress_reports(entry: dict[str, Any], default: bool) -> bool:
     return MultiCollectionImporter.entry_suppress_reports(entry, default)
 
@@ -311,6 +319,8 @@ def run_import_job(
     no_updates: bool = False,
     all_or_none: bool = False,
     suppress_reports: bool = False,
+    publish: bool = True,
+    review_required: bool = False,
 ) -> int:
     """Import one record batch into a single collection (CLI wrapper).
 
@@ -333,6 +343,8 @@ def run_import_job(
         no_updates=no_updates,
         all_or_none=all_or_none,
         suppress_reports=suppress_reports,
+        publish=publish,
+        review_required=review_required,
     )
 
 
@@ -348,6 +360,8 @@ def main(
     no_updates: bool = False,
     all_or_none: bool = False,
     suppress_reports: bool = False,
+    publish: bool = True,
+    review_required: bool = False,
 ) -> int:
     """Run the multi-collection import from a manifest (CLI wrapper).
 
@@ -385,6 +399,14 @@ def main(
         )
         print(
             f"Allow partial successes (default)? {'yes' if not all_or_none else 'no'}"
+        )
+        print(
+            f"    Submit imported records to the collection (default)? "
+            f"{'yes' if publish else 'no'}"
+        )
+        print(
+            f"    Leave community review unaccepted (default)? "
+            f"{'yes' if review_required else 'no'}"
         )
         print(f"Notify record owners (default)? {'yes' if notify_owners else 'no'}")
         print(f"    Import id scheme (default): {id_scheme}")
@@ -478,6 +500,8 @@ def main(
                 no_updates=_entry_no_updates(entry, no_updates),
                 all_or_none=_entry_all_or_none(entry, all_or_none),
                 suppress_reports=_entry_suppress_reports(entry, suppress_reports),
+                publish=_entry_publish(entry, publish),
+                review_required=_entry_review_required(entry, review_required),
             )
             if code != 0:
                 overall_ok = False
@@ -628,6 +652,25 @@ def cli() -> None:
         ),
     )
     parser.add_argument(
+        "--no-publish",
+        action="store_true",
+        help=(
+            "Leave imported records as unpublished drafts with no community "
+            "connection (default for entries that do not set publish). Default "
+            "is to submit each draft to the collection."
+        ),
+    )
+    parser.add_argument(
+        "--review-required",
+        action="store_true",
+        help=(
+            "Submit each work to the collection and leave the review unaccepted "
+            "(default for entries that do not set review_required). Default "
+            "accepts only if the uploader has include_directly. Ignored when "
+            "publish is false."
+        ),
+    )
+    parser.add_argument(
         "--suppress-reports",
         action="store_true",
         help=(
@@ -651,6 +694,8 @@ def cli() -> None:
         no_updates=args.no_updates,
         all_or_none=args.all_or_none,
         suppress_reports=args.suppress_reports,
+        publish=not args.no_publish,
+        review_required=args.review_required,
     )
     sys.exit(exit_code)
 

@@ -69,6 +69,17 @@ Command-Line Arguments:
         fails to import successfully. By default a failing record does not stop 
         the import job or prevent other records in the job from being imported.
 
+    --no-publish
+        Leave imported records as unpublished drafts with no community
+        connection (form field `publish` `"false"`). Default is to submit
+        each draft to the collection (`publish` `"true"`).
+
+    --review-required
+        Submit each work to the collection and leave the review unaccepted
+        (form field `review_required` `"true"`). Default `"false"` accepts
+        the submission only if the uploader has RDM `include_directly` for
+        the collection. Ignored with `--no-publish`.
+
     --suppress-reports
         Prevent the response JSON from being written to a report file 
         locally. Defaults to False (so reports *are* written to disk).
@@ -521,6 +532,8 @@ def import_works(
     no_updates: bool = False,
     all_or_none: bool = False,
     suppress_reports: bool = False,
+    publish: bool = True,
+    review_required: bool = False,
 ) -> int:
     """Import works to the collection (CLI-compatible wrapper).
 
@@ -548,6 +561,13 @@ def import_works(
             any record fails to import successfully. Default is False.
         suppress_reports: When True, do not save import report JSON to
             file. Default is False.
+        publish: When True (default), submit each draft to the collection.
+            Acceptance depends on `review_required`. When False, leave
+            records as unpublished drafts with no community connection.
+        review_required: When True, submit community review and leave the
+            review unaccepted. When False (default), accept only if the
+            uploader has RDM `include_directly`. Ignored when `publish` is
+            False.
 
     Returns:
         `0` on success (HTTP 201 or 207), `1` on failure.
@@ -564,6 +584,8 @@ def import_works(
             alternate_id_scheme=alternate_id_scheme,
             no_updates=no_updates,
             all_or_none=all_or_none,
+            publish=publish,
+            review_required=review_required,
             progress=progress,
         )
     except ImportRequestError as exc:
@@ -592,6 +614,8 @@ def _print_startup_info(
     no_updates: bool = False,
     all_or_none: bool = False,
     suppress_reports: bool = False,
+    publish: bool = True,
+    review_required: bool = False,
 ) -> None:
     """Print startup configuration information."""
     lines = []
@@ -614,6 +638,14 @@ def _print_startup_info(
         f"Abandon and roll back the whole import job if one record "
         f"import fails? {'Yes' if all_or_none else 'No'}"
     )
+    lines.append(
+        "Submit imported records to the collection? "
+        f"{'Yes' if publish else 'No (leave unpublished drafts)'}"
+    )
+    if publish:
+        lines.append(
+            f"Leave community review unaccepted? {'Yes' if review_required else 'No'}"
+        )
     if output_path and not suppress_reports:
         lines.append(f"Will save import report as a JSON file at {output_path}")
     elif suppress_reports:
@@ -720,6 +752,23 @@ def main() -> None:
         ),
     )
     parser.add_argument(
+        "--no-publish",
+        action="store_true",
+        help=(
+            "Leave imported records as unpublished drafts with no community "
+            "connection. Default is to submit each draft to the collection."
+        ),
+    )
+    parser.add_argument(
+        "--review-required",
+        action="store_true",
+        help=(
+            "Submit each work to the collection and leave the review "
+            "unaccepted. Default accepts only if the uploader has "
+            "include_directly. Ignored with --no-publish."
+        ),
+    )
+    parser.add_argument(
         "--suppress-reports",
         action="store_true",
         help=(
@@ -756,6 +805,8 @@ def main() -> None:
         no_updates=args.no_updates,
         all_or_none=args.all_or_none,
         suppress_reports=args.suppress_reports,
+        publish=not args.no_publish,
+        review_required=args.review_required,
     )
 
     exit_code = import_works(
@@ -771,6 +822,8 @@ def main() -> None:
         no_updates=args.no_updates,
         all_or_none=args.all_or_none,
         suppress_reports=args.suppress_reports,
+        publish=not args.no_publish,
+        review_required=args.review_required,
     )
     sys.exit(exit_code)
 
